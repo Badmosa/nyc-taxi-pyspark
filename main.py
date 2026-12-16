@@ -12,7 +12,7 @@ spark = (
     .getOrCreate()
 )
 
-trips = spark.read.parquet("data/yellow_tripdata_2024-*.parquet")
+trips = spark.read.parquet("data/yellow_tripdata_2025-*.parquet")
 zones = spark.read.csv("data/taxi_zone_lookup.csv", header=True, inferSchema=True)
 
 trips.printSchema()
@@ -21,3 +21,5 @@ trips.show(5)
 zones.show(5)
 
 spark.stop()
+
+
