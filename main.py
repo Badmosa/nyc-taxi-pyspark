@@ -1,0 +1,23 @@
+import os
+os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
+
+from pyspark.sql import SparkSession, functions as F
+
+spark = (
+    SparkSession.builder
+    .appName("nyc-taxi")
+    .master("local[*]")
+    .config("spark.driver.host", "127.0.0.1")
+    .config("spark.driver.bindAddress", "127.0.0.1")
+    .getOrCreate()
+)
+
+trips = spark.read.parquet("data/yellow_tripdata_2024-*.parquet")
+zones = spark.read.csv("data/taxi_zone_lookup.csv", header=True, inferSchema=True)
+
+trips.printSchema()
+print("Rows:", trips.count())
+trips.show(5)
+zones.show(5)
+
+spark.stop()
