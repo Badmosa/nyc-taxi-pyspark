@@ -1,3 +1,4 @@
+# setuping environment variables for Hadoop and Spark
 import os
 os.environ["HADOOP_HOME"] = r"C:\hadoop"
 os.environ["PATH"] += r";C:\hadoop\bin"
@@ -14,6 +15,8 @@ spark = (
     .getOrCreate()
 )
 
+
+# Setting up Spark session and reading data from parquet and csv files
 trips = spark.read.parquet("data/yellow_tripdata_2025-*.parquet")
 zones = spark.read.csv("data/taxi_zone_lookup.csv", header=True, inferSchema=True)
 

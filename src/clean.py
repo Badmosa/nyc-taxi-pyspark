@@ -23,12 +23,13 @@ df = (
     trips
     .withColumn("duration_min",
         (F.unix_timestamp("tpep_dropoff_datetime") - F.unix_timestamp("tpep_pickup_datetime")) / 60)
-    .withColumn("speed_mph", F.col("trip_distance") / (F.col("duration_min") / 60))
+    .withColumn("speed_mph", F.try_divide(F.col("trip_distance"), F.col("duration_min") / 60))
     .withColumn("pickup_hour", F.hour("tpep_pickup_datetime"))
     .withColumn("pickup_dow", F.dayofweek("tpep_pickup_datetime"))
     .withColumn("pickup_month", F.month("tpep_pickup_datetime"))
     .withColumn("tip_pct",
-        F.when(F.col("payment_type") == 1, F.col("tip_amount") / F.col("fare_amount") * 100))
+        F.when(F.col("payment_type") == 1,
+               F.try_divide(F.col("tip_amount"), F.col("fare_amount")) * 100))
 )
 
 # 2. Cleaning rules
@@ -41,7 +42,7 @@ clean = df.filter(
     & F.col("trip_distance").between(0.1, 100)
     & F.col("fare_amount").between(1, 500)
     & (F.col("total_amount") > 0)
-    & F.col("passenger_count").between(1, 6)
+    & (F.col("passenger_count").isNull() | (F.col("passenger_count") <= 6))
     & F.col("PULocationID").between(1, 265)
     & F.col("DOLocationID").between(1, 265)
     & (F.col("speed_mph") < 80)
@@ -52,6 +53,7 @@ clean_n = clean.count()
 print(f"Raw rows:   {raw_n:,}")
 print(f"Clean rows: {clean_n:,}")
 print(f"Removed:    {raw_n - clean_n:,} ({(raw_n - clean_n) / raw_n:.1%})")
+
 # 3. Save
 clean.write.mode("overwrite").partitionBy("pickup_month").parquet("output/clean_trips")
 
