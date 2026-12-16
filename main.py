@@ -1,4 +1,6 @@
 import os
+os.environ["HADOOP_HOME"] = r"C:\hadoop"
+os.environ["PATH"] += r";C:\hadoop\bin"
 os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
 
 from pyspark.sql import SparkSession, functions as F
@@ -19,6 +21,8 @@ trips.printSchema()
 print("Rows:", trips.count())
 trips.show(5)
 zones.show(5)
+
+spark.stop()
 
 spark.stop()
 
