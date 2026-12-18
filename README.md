@@ -248,13 +248,6 @@ os.environ["PATH"] += r";C:\hadoop\bin"
 - A broadcast join and partition pruning gave clear speedups here, and caching did not. Measure before assuming an optimization helps.
 - Time every test several times and report the median. My first two benchmark runs of the same test differed by up to 5x.
 
-## Limitations and next steps
-
-- The `by_hour` and `by_borough` tip columns include every borough, including Brooklyn and the Bronx where tip data is unreliable. A next version should calculate tip percentage for Manhattan and Queens only.
-- Everything ran in local mode on one laptop, so the benchmark shows relative differences, not cluster performance.
-- Only yellow taxis are covered, and only January to June 2025.
-- Next project: a batch ETL pipeline over this data with bronze, silver and gold layers, partitioned Parquet and data-quality checks.
-
 ## Author
 
 Badmos Adesola Ayomide, Data Engineer.
