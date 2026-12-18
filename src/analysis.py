@@ -1,4 +1,6 @@
 import os
+
+import tip_check
 os.environ["HADOOP_HOME"] = r"C:\hadoop"
 os.environ["PATH"] += r";C:\hadoop\bin"
 os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
@@ -102,3 +104,5 @@ by_month.show()
 save(by_month, "by_month")
 
 spark.stop()
+
+
