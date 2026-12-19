@@ -28,7 +28,6 @@ This is an analysis of **24 million NYC yellow taxi trips** (January to June 202
 10. [Step 6: Benchmark](#step-6-benchmark)
 11. [Problems I hit on Windows](#problems-i-hit-on-windows)
 12. [What I learned](#what-i-learned)
-13. [Limitations and next steps](#limitations-and-next-steps)
 
 ## Tech stack
 
