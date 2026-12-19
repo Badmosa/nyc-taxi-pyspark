@@ -1,6 +1,6 @@
 # NYC Taxi Trip Analysis with PySpark
 
-An analysis of **24 million NYC yellow taxi trips** (January to June 2025), built with PySpark and run locally on a laptop. It covers data cleaning, joins, window functions, a data-quality check and a benchmark of three Spark optimizations.
+This is an analysis of **24 million NYC yellow taxi trips** (January to June 2025), built with PySpark and run locally on a laptop. It covers data cleaning, joins, window functions, a data-quality check and a benchmark of three Spark optimizations.
 
 ![Taxi demand by hour](charts/chart_trips_by_hour.png)
 
@@ -197,7 +197,7 @@ The borough summary showed an average tip of only 6.7% in Brooklyn and 1.0% in t
 
 Only 23% of Brooklyn trips and 25% of Bronx trips were paid by card, against 72% in Manhattan. Among the card trips that do exist, 71% in Brooklyn and 95% in the Bronx show a $0 tip, against 5% in Manhattan.
 
-That points to tips not being captured properly there, not to people not tipping. The low averages are a data-recording issue, so tip percentage analysis should be limited to Manhattan and Queens.
+That points to tips not being captured properly there, not to people not tipping. The low averages are a data-recording issue, so tip percentage analysis is limited to Manhattan and Queens.
 
 ## Step 6: Benchmark
 
@@ -213,9 +213,9 @@ That points to tips not being captured properly there, not to people not tipping
 - **Caching made things about 3x slower here** (43.0s against 14.5s). Caching pays off when the data is expensive to recompute and fits in memory. These queries are fast, and keeping 21.8M rows in 4 GB of memory forces Spark to spill to disk, so filling the cache costs more than it saves. This is a result for this setup and these queries, not a rule against caching.
 - **Partition pruning: about 3x faster** (0.7s against 2.4s). The data is partitioned by month, so a query filtered to June reads one folder instead of six.
 
-Caveats: timings vary on a laptop (test 2a ranged from 10.1s to 33.7s, which is why I use medians), everything ran in local mode with 4 cores and 4 GB of driver memory, and adaptive query execution was switched off so Spark could not change the join type. Only the relative differences matter, not the absolute times.
+Caveats: timings varies (test 2a ranged from 10.1s to 33.7s, which is why I use medians), everything ran in local mode with 4 cores and 4 GB of driver memory, and adaptive query execution was switched off so Spark could not change the join type. Only the relative differences matter, not the absolute times.
 
-## Problems I hit on Windows
+## Problems I hit (on Windows)
 
 These cost me time, so they are here in case they help someone else.
 
