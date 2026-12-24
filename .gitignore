@@ -1,8 +1,7 @@
-data/
-output/clean_trips/
-output/**/*.parquet
-output/**/*.crc
-output/**/_SUCCESS
+data/*
+!data/taxi_zone_lookup.csv
+output/
 __pycache__/
 .venv/
 *.pyc
+.pytest_cache/
