@@ -146,7 +146,7 @@ Instead of guessing, `src/rule_check.py` counts how many rows each filter fails 
 
 The `passenger_count` rule failed 23.1% of all rows, far more than any other rule (all the others are under 6%). Many 2025 trips have an empty or zero passenger count, and I never use that column, so those trips were being thrown away for no reason.
 
-The empty values are not random gaps. All 5.4M trips with no passenger count also have payment type 0 and no rate code, so they are one kind of record rather than gaps scattered across all trips.
+The empty values are not random gaps. All 5.4M trips with no passenger count also have payment type 0 and no rate code, so they are one kind of record.
 
 I relaxed the rule to allow empty values (up to 6 passengers). That cut the removed share from 26.8% to 9.3%. A row can fail more than one rule, so the shares in the table do not add up to the total removed.
 
