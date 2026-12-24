@@ -1,27 +1,17 @@
-import os
 import time
 import statistics
-os.environ["HADOOP_HOME"] = r"C:\hadoop"
-os.environ["PATH"] += r";C:\hadoop\bin"
-os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
 
 from pyspark import StorageLevel
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
+
+from spark_session import get_spark
 
 RUNS = 3
 
-spark = (
-    SparkSession.builder
-    .appName("nyc-taxi-benchmark")
-    .master("local[4]")
-    .config("spark.driver.host", "127.0.0.1")
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.driver.memory", "4g")
-    .config("spark.sql.shuffle.partitions", "16")
-    .config("spark.sql.adaptive.enabled", "false")   # so Spark doesn't swap join types
-    .config("spark.sql.autoBroadcastJoinThreshold", "-1")
-    .getOrCreate()
-)
+spark = get_spark("nyc-taxi-benchmark", master="local[4]", extra_conf={
+    "spark.sql.adaptive.enabled": "false",          # so Spark doesn't swap join types
+    "spark.sql.autoBroadcastJoinThreshold": "-1",
+})
 
 full = spark.read.parquet("output/clean_trips")
 clean = full.select("PULocationID", "pickup_hour", "pickup_month", "fare_amount", "trip_distance")

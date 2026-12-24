@@ -1,33 +1,29 @@
-# check how many card trips there have zero recorded tip.
+# Checks whether tip data can be trusted in each borough.
+# Only card tips are recorded, so we look at how trips were paid and how many card trips show a $0 tip.
+from pyspark.sql import functions as F
 
-import os
-os.environ["HADOOP_HOME"] = r"C:\hadoop"
-os.environ["PATH"] += r";C:\hadoop\bin"
-os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
+from spark_session import get_spark
 
-from pyspark.sql import SparkSession, functions as F
-
-spark = (
-    SparkSession.builder
-    .appName("tip-check")
-    .master("local[4]")
-    .config("spark.driver.host", "127.0.0.1")
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.driver.memory", "4g")
-    .config("spark.sql.shuffle.partitions", "16")
-    .getOrCreate()
-)
+spark = get_spark("tip-check", master="local[4]")
 
 clean = spark.read.parquet("output/clean_trips").select("PULocationID", "payment_type", "tip_amount")
 zones = spark.read.csv("data/taxi_zone_lookup.csv", header=True, inferSchema=True)
 pu = zones.select(F.col("LocationID").alias("PULocationID"), F.col("Borough").alias("pu_borough"))
 df = clean.join(F.broadcast(pu), "PULocationID", "left")
 
+
+def share(cond):
+    return F.round(F.avg(cond.cast("int")) * 100, 1)
+
+
 (
     df.groupBy("pu_borough")
     .agg(
         F.count("*").alias("trips"),
-        F.round(F.avg((F.col("payment_type") == 1).cast("int")) * 100, 1).alias("card_share_pct"),
+        share(F.col("payment_type") == 1).alias("card_pct"),
+        share(F.col("payment_type") == 2).alias("cash_pct"),
+        # payment_type 0: neither card nor cash (these rows also have no passenger count)
+        share(F.col("payment_type") == 0).alias("type_0_pct"),
         F.round(F.avg(F.when(F.col("payment_type") == 1, (F.col("tip_amount") == 0).cast("int"))) * 100, 1)
          .alias("zero_tip_pct_of_card"),
     )
@@ -36,5 +32,3 @@ df = clean.join(F.broadcast(pu), "PULocationID", "left")
 )
 
 spark.stop()
-
-
