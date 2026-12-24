@@ -1,23 +1,9 @@
-import os
-
-import tip_check
-os.environ["HADOOP_HOME"] = r"C:\hadoop"
-os.environ["PATH"] += r";C:\hadoop\bin"
-os.environ["SPARK_LOCAL_HOSTNAME"] = "localhost"
-
-from pyspark.sql import SparkSession, functions as F
+from pyspark.sql import functions as F
 from pyspark.sql.window import Window
 
-spark = (
-    SparkSession.builder
-    .appName("nyc-taxi-analysis")
-    .master("local[4]")
-    .config("spark.driver.host", "127.0.0.1")
-    .config("spark.driver.bindAddress", "127.0.0.1")
-    .config("spark.driver.memory", "4g")
-    .config("spark.sql.shuffle.partitions", "16")
-    .getOrCreate()
-)
+from spark_session import get_spark
+
+spark = get_spark("nyc-taxi-analysis", master="local[4]")
 
 # Load only the columns we need (Parquet skips the rest)
 clean = spark.read.parquet("output/clean_trips").select(
@@ -35,7 +21,7 @@ pu = zones.select(
 )
 df = clean.join(F.broadcast(pu), "PULocationID", "left")
 
-# Tip % only makes sense for card trips, and we cap extreme values
+# Tip % only exists for card trips; values outside 0-100% are left out of the averages
 tip = F.when(F.col("tip_pct").between(0, 100), F.col("tip_pct"))
 
 def save(frame, name):
